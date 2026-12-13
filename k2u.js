@@ -30,8 +30,8 @@ function krutiToUnicode(input) {
     text = text.replace(/Å/g, 'ऊ');
     text = text.replace(/—/g, 'कृ');
     text = text.replace(/Bî/g, 'ठ्य');
-    text = text.replace(/‚/g, 'ाॅ');
     text = text.replace(/sZ/g, 'Zs');
+    text = text.replace(/vkW/g, 'ऑ');
     let m = {
         'a': 'ं', 'A': '।', 
         'b': 'इ', 'B': 'ठ', 
