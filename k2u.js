@@ -13,7 +13,7 @@ function krutiToUnicode(input) {
     text = text.replace(/dz/g, 'क्र');
     text = text.replace(/Ø/g, 'क्र');
     text = text.replace(/dZ/g, 'र्क');
-    text = text.replace(/kS/g, 'ौ');
+    // text = text.replace(/kS/g, 'ौ');
     text = text.replace(/Mî/g, 'ड्य');
     text = text.replace(/ç/g, 'प्र');
     text = text.replace(/è/g, 'ध्');
@@ -82,7 +82,7 @@ function krutiToUnicode(input) {
     out = out.replace(/अे/g, 'ए');
     out = out.replace(/अै/g, 'ऐ');
     out = out.replace(/अा/g, 'आ');
-    out = out.replace(/अौ/g, 'औ');
+    out = out.replace(/आै/g, 'औ');
     out = out.replace(/अो/g, 'ओ');
     out = out.replace(/ाा/g, 'ा');
     out = out.replace(/रर/g, 'र');
