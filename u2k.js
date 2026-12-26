@@ -1,150 +1,83 @@
-// u2k.js - SIRF UNICODE TO KRUTIDEV
-// k2u.js ka bilkul ulta, same-to-same
-// Rule: Lambe replace pehle, chhote m baad me
-
 function unicodeToKruti(input) {
     let text = input;
 
-    // STEP 1: k2u ke aakhri wale fix ko ulta karo
-    // k2u me अ + आ = आ hua tha, ab wapas todo
-    // Yahan kuch nahi todna, sidha reverse mapping karenge
+    // 1. Tooti hui matra fix: समझाैते -> समझौते, हाेने -> होने
+    text = text.replace(/ाे/g, 'ो')
+        .replace(/ाै/g, 'ौ')
+        .replace(/ेा/g, 'ो')
+        .replace(/ैा/g, 'ौ');
 
-    // STEP 2: i-matra ko wapas aage lao
-    // Unicode: क + ि = कि | Krutidev: f + d = fdk
-    // Isliye (consonant + halant*) + ि -> f + consonant
-    text = text.replace(/([क-ह](?:्[क-ह])*?)ि/g, 'f$1');
+    // 2. i ki matra aage lao: कि -> fक, स्वि -> fस्व, क्षि -> fक्ष
+    text = text.replace(/((?:क्ष|त्र|ज्ञ|[क-ह]़?)(?:्(?:क्ष|त्र|ज्ञ|[क-ह]़?))*)ि/g, 'f$1');
 
-    // STEP 3: Reph ko wapas peeche le jao
-    // Unicode: र् + क = र्क | Krutidev: d + Z = dZ
-    text = text.replace(/र्([क-ह])/g, '$1Z');
+    // 3. Upar wala R (Reph): र्म -> मZ, र्का -> dkZ
+    text = text.replace(/र्((?:क्ष|त्र|ज्ञ|[क-ह]़?)(?:्(?:क्ष|त्र|ज्ञ|[क-ह]़?))*[ाीेैोौुूृँंःॅ]*)/g, '$1Z');
 
-    // STEP 4: LAMBE WALE REPLACE - SABSE PEHLE (Mahatva inko hi)
-    // Ye k2u ke upar wale replace ka ulta hai, lambe se chhota
+    // 4. Lambe jod pehle badlo
     let revLong = [
-        ['प्रमाण', 'izek.k'],
-        ['स्थ', 'LFk'],
-        ['फ्', 'Q`'],
-        ['ड्य', 'Mî'],
-        ['ठ्य', 'Bî'],
-        ['फ्र', 'Ý'],
-        ['द्र', 'æ'],
-        ['क्त', 'ä'],
-        ['ट्ट', 'ê'],
-        ['द्व', '}' ],
-        ['क्ष्', '{'],
-        ['श्र', 'J'],
-        ['ज्ञ', 'K'],
-        ['क्र', 'Ø'],
-        ['क्र', 'dz'],
-        ['त्र', '='],
-        ['प्र', 'ç'],
-        ['ध्', 'è'],
-        ['ट्ठ', 'ë'],
-        ['द्द', 'í'],
-        ['त्त्', 'Ù'],
-        ['श्', 'Ü'],
-        ['र्ी', 'Ê'],
-        ['कृ', '—'],
-        ['ाॅ', '‚'],
-        ['र्क', 'dZ'],
-        ['ई', 'bZ'],
-        ['ओ', 'vks'],
-        ['श', "'k"],
-        ['थ', 'Fk'],
-        ['भ', 'Hk'],
-        ['ौ', 'kS'],
-        ['ँ', '¡'],
-        ['ऊ', 'Å'],
-        ['्र', 'ª'],
-        ['्र', 'z'],
-        ['र्', 'Z']
+        // Neeche wala R ( ्र ) - ye sabse pehle
+        ['ग्र', 'xz'], ['ख्र', '[kz'], ['घ्र', '?kz'], ['च्र', 'pz'],
+        ['ज्र', 'tz'], ['झ्र', '>z'], ['ट्र', 'Vª'], ['ठ्र', 'Bª'],
+        ['ड्र', 'Mª'], ['ढ्र', '<ª'], ['ण्र', '.kz'], ['थ्र', 'Fkz'],
+        ['ध्र', 'èkz'], ['न्र', 'uz'], ['ब्र', 'cz'], ['भ्र', 'Hkz'],
+        ['म्र', 'ez'], ['य्र', ';z'], ['ल्र', 'yz'], ['व्र', 'oz'],
+        ['ष्र', '"kz'], ['स्र', 'lz'], ['ह्र', 'gz'], ['छ्र', 'Nª'],
+
+        ['क्ष्', '{'], ['क्ष', '{k'], ['त्र्', '=~'], ['त्र', '='],
+        // ... baki purana code yahi rahega
+        ['क्ष्', '{'], ['क्ष', '{k'], ['त्र्', '=~'], ['त्र', '='],
+        ['ज्ञ्', 'K~'], ['ज्ञ', 'K'],
+        ['श्र', 'J'], ['प्र', 'ç'], ['फ्र', 'Ý'], ['क्र', 'Ø'], ['द्र', 'æ'],
+        ['क्त', 'ä'], ['ट्ट', 'ê'], ['ट्ठ', 'ë'], ['द्द', 'í'],
+        ['त्त्', 'Ù'], ['त्त', 'Ùk'], ['द्व', '}'], ['द्ध', ')'], ['द्य', '|'],
+        ['स्थ', 'LFk'], ['श्', 'Ü'], ['कृ', '—'], ['रू', ':'], ['रु', '#'],
+        ['औ', 'vkS'], ['ओ', 'vks'], ['आ', 'vk'], ['ई', 'bZ'], ['ऊ', 'Å'],
+        ['ऐ', ',S'], ['ए', ','], ['इ', 'b'], ['उ', 'm'], ['अ', 'v'],
+        ['ॽ', '\\'], ['?', '\\']
     ];
-
-    // Lambe pehle - sort by Unicode length desc
     revLong.sort((a, b) => b[0].length - a[0].length);
-
     for (let [uni, kru] of revLong) {
         text = text.split(uni).join('\u0000' + kru + '\u0000');
     }
 
-    // STEP 5: CHHOTA WALA m - AB ISKA NUMBER
-    // Ye k2u ke let m ka ulta hai
+    // 5. Aadhe + pure akshar ka pura map
     let revM = {
-        'ं': 'a', '।': 'A',
-        'इ': 'b', 'ठ': 'B',
-        'ब': 'c', 'ब्': 'C',
-        'क': 'd', 'क्': 'D',
-        'म': 'e', 'म्': 'E',
-        'थ्': 'F',
-        'ह': 'g',
-        'ी': 'h', 'भ्': 'H',
-        'प': 'i', 'प्': 'I',
-        'र': 'j',
-        'ा': 'k',
-        'स': 'l', 'स्': 'L',
-        'उ': 'm', 'ड': 'M',
-        'द': 'n', 'छ': 'N',
-        'व': 'o', 'व्': 'O',
-        'च': 'p', 'च्': 'P',
-        'ु': 'q', 'फ': 'Q',
-        'त': 'r', 'त्': 'R',
-        'े': 's', 'ै': 'S',
-        'ज': 't', 'ज्': 'T',
-        'न': 'u', 'न्': 'U',
-        'अ': 'v', 'ट': 'V',
-        'ू': 'w', 'ॅ': 'W',
-        'ग': 'x', 'ग्': 'X',
-        'ल': 'y', 'ल्': 'Y',
-        'य': ';', 'रू': ':',
-        'श्': "'",
-        'ष्': '"',
-        'ख्': '[',
-        ',': ']',
-        'ए': ',',
-        'ढ': '<',
-        'ण्': '.',
-        'झ': '>',
-        'ध्': '/',
-        'घ': '?',
-        'ॽ': '\\',
-        'द्य': '|',
-        'ृ': '`',
-        '्': '~',
-        '़': '+',
-        '!': '!', '/': '@',
-        'रु': '#', '+': '$',
-        '-': '%',
-        "'": '^',
-        '-': '&',
-        "'": '*',
-        ';': '(',
-        'द्ध': ')',
-        '(': '¼',
-        ')': '½'
+        'क्': 'D', 'ख्': '[', 'ग्': 'X', 'घ्': '?', 'ङ्': 'Ä', 'च्': 'P', 'छ्': 'N~', 'ज्': 'T', 'झ्': '>~', 'ञ्': '¥',
+        'ट्': 'V~', 'ठ्': 'B~', 'ड्': 'M~', 'ढ्': '<~', 'ण्': '.', 'त्': 'R', 'थ्': 'F', 'द्': 'n~', 'ध्': 'è', 'न्': 'U',
+        'प्': 'I', 'फ्': 'Q`', 'ब्': 'C', 'भ्': 'H', 'म्': 'E', 'य्': ';~', 'र्': 'Z', 'ल्': 'Y', 'व्': 'O', 'ष्': '"', 'स्': 'L', 'ह्': 'g~',
+        'क': 'd', 'ख': '[k', 'ग': 'x', 'घ': '?k', 'ङ': 'Äk', 'च': 'p', 'छ': 'N', 'ज': 't', 'झ': '>', 'ञ': '¥k',
+        'ट': 'V', 'ठ': 'B', 'ड': 'M', 'ढ': '<', 'ण': '.k', 'त': 'r', 'थ': 'Fk', 'द': 'n', 'ध': 'èk', 'न': 'u',
+        'प': 'i', 'फ': 'Q', 'ब': 'c', 'भ': 'Hk', 'म': 'e', 'य': ';', 'र': 'j', 'ल': 'y', 'व': 'o', 'श': "'k", 'ष': '"k', 'स': 'l', 'ह': 'g',
+        'ड़': 'M+', 'ढ़': '<+', 'क़': 'd+', 'ख़': '[+k', 'ग़': 'x+', 'ज़': 't+', 'फ़': 'Q+',
+        'ा': 'k', 'ी': 'h', 'ु': 'q', 'ू': 'w', 'ृ': '`', 'े': 's', 'ै': 'S', 'ो': 'ks', 'ौ': 'kS', 'ॅ': 'W', 'ॉ': '‚',
+        'ं': 'a', 'ँ': '¡', 'ः': '%', '्': '~', '़': '+', '।': 'A',
+        '०': '0', '१': '1', '२': '2', '३': '3', '४': '4', '५': '5', '६': '6', '७': '7', '८': '8', '९': '9',
+        '(': '¼', ')': '½', ',': ']', ';': '(', '/': '@', '-': '&'
     };
 
-    // Lambe key pehle taaki 'ब्' pehle bane, 'ब' baad me
+    // 6. Ek-ek akshar nahi, sabse lamba match pehle
     let keys = Object.keys(revM).sort((a, b) => b.length - a.length);
-
     let out = '';
-    // \u0000 wale part ko chhedo mat, wo pehle se ban chuke hain
     let parts = text.split('\u0000');
+
     for (let pi = 0; pi < parts.length; pi++) {
-        let part = parts[pi];
-        if (pi % 2 === 1) {
-            out += part; // Ye lambe wala hai, isko aise hi rakho
-            continue;
+        if (pi % 2 === 1) { out += parts[pi]; continue; }
+        let part = parts[pi], i = 0;
+        while (i < part.length) {
+            let matched = false;
+            for (let k of keys) {
+                if (part.startsWith(k, i)) {
+                    out += revM[k];
+                    i += k.length;
+                    matched = true;
+                    break;
+                }
+            }
+            if (!matched) { out += part[i]; i++; }
         }
-        let tmp = '';
-        for (let ch of part) {
-            tmp += (revM[ch] !== undefined ? revM[ch] : ch);
-        }
-        out += tmp;
     }
 
-    // STEP 6: sZ wala sudhar wapas
-    // k2u me sZ -> Zs kiya tha, isliye yahan Zs -> sZ wapas
-    out = out.replace(/Zs/g, 'sZ');
-
+    // Reph ko matra ke baad rakho: sZ wala fix
+    out = out.replace(/Z(s|S|ks|kS|h)/g, '$1Z');
     return out;
 }
