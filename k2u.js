@@ -86,5 +86,9 @@ function krutiToUnicode(input) {
     out = out.replace(/अो/g, 'ओ');
     out = out.replace(/ाा/g, 'ा');
     out = out.replace(/रर/g, 'र');
+    out = out.replace(/ाे/g, 'ो');
+    out = out.replace(/ाै/g, 'ौ');
+    out = out.replace(/ो ं/g, 'ों');
+    out = out.replace(/ौं/g, 'ौं');
     return out;
 }
